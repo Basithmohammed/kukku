@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> 💖 </title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  min-height: 100vh;
+}
+
+.box {
+  width: 600px;
+  max-width: 95%;
+  min-height: 500px;
+  border-radius: 25px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  color: white;
+  background: url('img.png') center/cover no-repeat;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical center */
+  align-items: center;     /* horizontal center */
+}
+
+.overlay {
+  position: absolute;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.5); /* dark overlay for readability */
+  border-radius: 25px;
+  z-index:0;
+}
+
+h2 {
+  color: #ffb6c1;
+  z-index:1;
+  position: relative;
+  margin: 10px 0;
+}
+
+.glow {
+  font-size: 32px;
+  font-weight: bold;
+  animation: glowAnim 1.5s ease-in-out infinite alternate;
+}
+@keyframes glowAnim {
+  0% { text-shadow: 0 0 5px #ffb6c1,0 0 10px #ffb6c1; }
+  100% { text-shadow:0 0 20px #ff94b3,0 0 30px #ff94b3,0 0 40px #ffb6c1;}
+}
+
+.question {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 20px 0;
+  z-index:1;
+  position: relative;
+}
+
+.options button, .btn {
+  width: 80%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition:0.3s;
+  position: relative;
+  z-index:1;
+}
+
+.options button { background: rgba(255,255,255,0.8); color: #333; }
+.options button:hover { background: rgba(255,255,255,1); }
+.btn { background: #ff4b6e; color:white; }
+
+.correct { background:#4caf50 !important; color:white; }
+.wrong { background:#f44336 !important; color:white; }
+
+.heart {
+  position:absolute;
+  color: rgba(255,255,255,0.8);
+  font-size: 20px;
+  animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(100%); opacity:1; }
+  100% { transform: translateY(-10%); opacity:0; }
+}
+
+.gift { font-size: 80px; animation: shake 1s infinite; cursor:pointer; position: relative; z-index:1; }
+@keyframes shake {
+  0%{transform:rotate(0);}
+  25%{transform:rotate(5deg);}
+  50%{transform:rotate(-5deg);}
+  75%{transform:rotate(5deg);}
+  100%{transform:rotate(0);}
+}
+
+img.photo {
+  width: 80%;
+  border-radius: 20px;
+  margin: 15px 0;
+  position: relative;
+  z-index:1;
+  height: 50%;
+}
+
+/* Centering all pages inside the box */
+#startPage, #quiz, #scoreBox, #giftBox, #proposalBox, #celebrationBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+}
+
+#startPage p, #proposalBox p, #scoreBox p {
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="box" id="mainBox">
+  <div class="overlay"></div>
+
+  <!-- START PAGE -->
+  <div id="startPage" style="position: relative; z-index:1;">
+    <h2 class="glow">Hey Kukkummaa 😍</h2>
+    <p>Before anything… I made something special just for you 💖</p>
+    <button class="btn" onclick="startQuiz()">Start 💕</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" style="display:none; position: relative; z-index:1;">
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div id="scoreBox" style="display:none; position: relative; z-index:1;"></div>
+  <div id="giftBox" style="display:none; position: relative; z-index:1;"></div>
+  <div id="proposalBox" style="display:none; position: relative; z-index:1;"></div>
+  <div id="celebrationBox" style="display:none; position: relative; z-index:1;"></div>
+
+</div>
+
+<script>
+// Quiz data
+const quizData = [
+  { question:"When did I realise I Love you? 💕", options:["When we first meet","When we traveled together for the first time","During our first Goa trip","When we talked for the very first time"], answer:1 },
+  { question:"What made me fall for you? 😍", options:["Your Smile","Your Kindness","The way you understand me","All of the above"], answer:3 },
+  { question:"If I could tell you one thing I feel every day, what would it be? ❤️", options:["I love you endlessly","I think about you constantly","You are my home","I am happiest with you"], answer:0 },
+  { question:"What makes me feel safest with you? ❤️", options:["Your hugs","Your words of comfort","Knowing you care about me","All of the above"], answer:3 },
+  { question:"How sure am I about you? 💖", options:["A little","More than yesterday","Completely and forever","More than words can explain"], answer:2 }
+];
+
+let current=0, score=0;
+const questionEl=document.getElementById("question");
+const optionsEl=document.getElementById("options");
+
+function startQuiz(){
+  document.getElementById("startPage").style.display="none";
+  document.getElementById("quiz").style.display="flex";
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const q = quizData[current];
+  questionEl.textContent=q.question;
+  optionsEl.innerHTML="";
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement("button");
+    btn.textContent=opt;
+    btn.onclick=()=>selectAnswer(btn,i);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(button,index){
+  const correct = quizData[current].answer;
+  const buttons = optionsEl.querySelectorAll("button");
+  buttons.forEach(b=>b.disabled=true);
+  if(index===correct){ button.classList.add("correct"); score++; }
+  else{ button.classList.add("wrong"); buttons[correct].classList.add("correct"); }
+  setTimeout(()=>{
+    current++;
+    current<quizData.length?loadQuestion():showScore();
+  },1000);
+}
+
+function showScore(){
+  document.getElementById("quiz").style.display="none";
+  const scoreBox=document.getElementById("scoreBox");
+  scoreBox.style.display="flex";
+  scoreBox.innerHTML=`💘 You scored <b>${score}</b> / <b>${quizData.length}</b><br><br>One more thing for you… 😘`;
+  setTimeout(showGift,2000);
+}
+
+function showGift(){
+  document.getElementById("scoreBox").style.display="none";
+  const giftBox=document.getElementById("giftBox");
+  giftBox.style.display="flex";
+  giftBox.innerHTML=`
+    <h2>🎁 Open Your Gift 🎁</h2>
+    <div class="gift" onclick="openGift()">🎁</div>
+    <p>Tap the gift Kukkummaa 😍</p>
+  `;
+}
+
+function openGift(){
+  const giftBox=document.getElementById("giftBox");
+  giftBox.innerHTML=`
+    
+    <img src="fav.jpg" class="photo">
+    <p>You are my forever Valentine ❤️</p>
+    <button class="btn" onclick="showProposal()">Continue 💍</button>
+  `;
+}
+
+function showProposal(){
+  document.getElementById("giftBox").style.display="none";
+  const proposal = document.getElementById("proposalBox");
+  proposal.style.display="flex";
+  proposal.innerHTML=`
+    <p style="font-size:17px;line-height:1.6;">
+      Kukkummaa… 🥹❤️<br><br>
+      You are not just my love,<br>
+      you are my home, my peace, my future.<br><br>
+      I don’t want a life without you…<br>
+      So today I ask you from my heart 💖<br><br>
+      <b>Will you be mine forever? 💍</b>
+    </p>
+    <button class="btn" onclick="showCelebration()">YES, ALWAYS 😍</button>
+  `;
+}
+
+function showCelebration(){
+  document.getElementById("proposalBox").style.display="none";
+  const celebration = document.getElementById("celebrationBox");
+  celebration.style.display="flex";
+  celebration.innerHTML=`
+    <h2>🎉 Woohoo! I Did It! 🎉</h2>
+    <img src="yes.gif" alt="Celebration" style="width:60%; border-radius:15px; margin:15px 0;">
+    
+  `;
+}
+
+/* Floating hearts */
+function createHeart() {
+  const heart=document.createElement("div");
+  heart.className="heart";
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"%";
+  heart.style.fontSize=(15+Math.random()*20)+"px";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,400);
+</script>
+
+</body>
+</html>
